@@ -1,0 +1,32 @@
+# Build
+debug/
+target/
+**/*.rs.bk
+*.pdb
+
+# Configuration
+/config.toml
+
+# File system
+.DS_Store
+desktop.ini
+
+# Editor
+*.swp
+*.swo
+Session.vim
+.idea
+*.iml
+.vscode
+.claude
+
+# Reference repos
+primer3-py/
+
+# Local notes
+/notes/
+/plans/
+/docs/superpowers/
+
+# Scratch files
+/tmp.*

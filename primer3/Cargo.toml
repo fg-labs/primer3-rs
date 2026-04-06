@@ -1,0 +1,35 @@
+[package]
+name = "primer3"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+license.workspace = true
+description = "Safe Rust bindings to the primer3 primer design library"
+readme = "../README.md"
+homepage = "https://github.com/fg-labs/primer3-rs"
+documentation = "https://docs.rs/primer3"
+keywords = ["bioinformatics", "genomics", "pcr", "primer"]
+categories = ["science"]
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[dependencies]
+libc = "0.2.183"
+primer3-sys.workspace = true
+serde = { version = "1", features = ["derive"], optional = true }
+tempfile = "3"
+thiserror = "2"
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+serde_json = "1"
+
+[[bench]]
+name = "benchmarks"
+harness = false
+
+[lints]
+workspace = true

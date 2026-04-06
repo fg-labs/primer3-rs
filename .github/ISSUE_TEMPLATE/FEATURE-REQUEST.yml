@@ -1,0 +1,51 @@
+name: Feature Request
+description: Suggest a new feature for primer3-rs
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: |
+        Describe the feature you would like. Include:
+        - Current behavior (or lack thereof)
+        - Desired behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: related-issues
+    attributes:
+      label: Related Issues
+      description: Link to any related issues.
+    validations:
+      required: false
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: |
+        Describe:
+        - Any breaking changes this would introduce
+        - Documentation updates needed
+    validations:
+      required: false
+
+  - type: textarea
+    id: suggestions
+    attributes:
+      label: Implementation Suggestions
+      description: If you have ideas on how to implement this, share them here.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched for existing feature requests
+          required: true
+        - label: I have read the [contributing guidelines](https://github.com/fg-labs/primer3-rs/blob/main/CONTRIBUTING.md)
+          required: true

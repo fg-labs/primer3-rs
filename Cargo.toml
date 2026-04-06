@@ -1,0 +1,17 @@
+[workspace]
+members = ["primer3-sys", "primer3", "primer3-tool"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85.0"
+repository = "https://github.com/fg-labs/primer3-rs"
+license = "GPL-2.0-or-later"
+
+[workspace.dependencies]
+primer3-sys = { path = "primer3-sys", version = "0.1.0" }
+primer3     = { path = "primer3",     version = "0.1.0" }
+
+[workspace.lints.clippy]
+pedantic = { level = "deny", priority = -1 }

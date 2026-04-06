@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+
+###############################################################################
+# Pre-commit hook: runs formatting and linting checks.
+# Set PRIMER3_PRECOMMIT_TEST=1 to also run tests.
+# Bypass with: git commit --no-verify
+###############################################################################
+
+set -e
+
+failures=""
+
+function banner() {
+    echo
+    echo "================================================================================"
+    echo "$*"
+    echo "================================================================================"
+    echo
+}
+
+function run() {
+    local name=$1
+    local cmd=$2
+
+    banner "Running $name"
+    set +e
+    $cmd
+    exit_code=$?
+    set -e
+
+    if [[ $exit_code == 0 ]]; then
+        echo "Passed $name"
+    else
+        echo "Failed $name"
+        if [ -z "$failures" ]; then
+            failures="$name"
+        else
+            failures="$failures, $name"
+        fi
+    fi
+}
+
+run "cargo ci-fmt"  "cargo ci-fmt"
+run "cargo ci-lint" "cargo ci-lint"
+
+if [[ "${PRIMER3_PRECOMMIT_TEST:-0}" == "1" ]]; then
+    run "cargo ci-test" "cargo ci-test"
+fi
+
+if [ -z "$failures" ]; then
+    banner "Pre-commit Passed"
+else
+    banner "Pre-commit Failed: $failures"
+    exit 1
+fi

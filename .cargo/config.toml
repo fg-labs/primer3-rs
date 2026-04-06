@@ -1,0 +1,4 @@
+[alias]
+ci-test = "test --workspace --locked"
+ci-fmt = "fmt --all -- --check"
+ci-lint = "clippy --workspace --all-targets -- -D warnings -W clippy::pedantic"
