@@ -57,7 +57,7 @@ jobs:
       # crates.io pointing at fg-labs/primer3-rs + workflow publish.yml. The
       # action exports CARGO_REGISTRY_TOKEN to subsequent steps in the job.
       - name: Authenticate with crates.io (trusted publishing)
-        uses: rust-lang/crates-auth-action@bbd81622f20ce9e2dd9622e3218b975523e45bbe # v1.0.4
+        uses: rust-lang/crates-io-auth-action@bbd81622f20ce9e2dd9622e3218b975523e45bbe # v1.0.4
         id: crates-auth
 
       - name: Verify lockstep workspace versions
