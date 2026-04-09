@@ -3,8 +3,6 @@ name: Manage Release PRs and Publish Crates
 permissions:
   pull-requests: write
   contents: write
-  # Required for crates.io trusted publishing (OIDC token exchange).
-  id-token: write
 
 on:
   push:
@@ -20,12 +18,19 @@ jobs:
     name: Release PR
     runs-on: ubuntu-latest
     steps:
+      - name: Generate app token
+        id: app-token
+        uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
+        with:
+          app-id: ${{ secrets.FG_LABS_BOT_APP_ID }}
+          private-key: ${{ secrets.FG_LABS_BOT_PRIVATE_KEY }}
+
       - name: Checkout code
         uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
         with:
           submodules: recursive
           fetch-depth: 0
-          token: ${{ secrets.RELEASE_PLZ_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
@@ -35,30 +40,35 @@ jobs:
         with:
           command: release-pr
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_PLZ_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
   publish:
     name: Publish
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: write
     steps:
+      - name: Generate app token
+        id: app-token
+        uses: actions/create-github-app-token@f8d387b68d61c58ab83c6c016672934102569859 # v3.0.0
+        with:
+          app-id: ${{ secrets.FG_LABS_BOT_APP_ID }}
+          private-key: ${{ secrets.FG_LABS_BOT_PRIVATE_KEY }}
+
       - name: Checkout code
         uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
         with:
           submodules: recursive
           fetch-depth: 0
-          token: ${{ secrets.RELEASE_PLZ_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
 
-      # Exchange the workflow's OIDC token for a short-lived crates.io token
-      # via crates.io trusted publishing. Requires a trusted publisher
-      # configuration for each crate (primer3-sys, primer3, primer3-tool) on
-      # crates.io pointing at fg-labs/primer3-rs + workflow publish.yml. The
-      # action exports CARGO_REGISTRY_TOKEN to subsequent steps in the job.
-      - name: Authenticate with crates.io (trusted publishing)
-        uses: rust-lang/crates-io-auth-action@bbd81622f20ce9e2dd9622e3218b975523e45bbe # v1.0.4
+      - name: Authenticate to crates.io via Trusted Publishing
         id: crates-auth
+        uses: rust-lang/crates-io-auth-action@bbd81622f20ce9e2dd9622e3218b975523e45bbe # v1.0.4
 
       - name: Verify lockstep workspace versions
         run: |
@@ -130,9 +140,9 @@ jobs:
           echo "published=true" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub release
-        if: steps.publish.outputs.version != ''
+        if: steps.publish.outputs.published == 'true'
         env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_PLZ_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -euo pipefail
           VERSION="${{ steps.publish.outputs.version }}"
