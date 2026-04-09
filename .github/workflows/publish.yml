@@ -3,6 +3,8 @@ name: Manage Release PRs and Publish Crates
 permissions:
   pull-requests: write
   contents: write
+  # Required for crates.io trusted publishing (OIDC token exchange).
+  id-token: write
 
 on:
   push:
@@ -49,6 +51,15 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
 
+      # Exchange the workflow's OIDC token for a short-lived crates.io token
+      # via crates.io trusted publishing. Requires a trusted publisher
+      # configuration for each crate (primer3-sys, primer3, primer3-tool) on
+      # crates.io pointing at fg-labs/primer3-rs + workflow publish.yml. The
+      # action exports CARGO_REGISTRY_TOKEN to subsequent steps in the job.
+      - name: Authenticate with crates.io (trusted publishing)
+        uses: rust-lang/crates-auth-action@bbd81622f20ce9e2dd9622e3218b975523e45bbe # v1.0.4
+        id: crates-auth
+
       - name: Verify lockstep workspace versions
         run: |
           set -euo pipefail
@@ -67,7 +78,7 @@ jobs:
       - name: Publish workspace crates in dependency order
         id: publish
         env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-auth.outputs.token }}
         run: |
           set -euo pipefail
 
