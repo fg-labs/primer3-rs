@@ -17,7 +17,7 @@ default = []
 serde = ["dep:serde"]
 
 [dependencies]
-libc = "0.2.183"
+libc = "0.2.185"
 primer3-sys.workspace = true
 serde = { version = "1", features = ["derive"], optional = true }
 tempfile = "3"
